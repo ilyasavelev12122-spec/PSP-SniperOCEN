@@ -10,14 +10,14 @@ include $(DEVKITPPC)/gamecube_rules
 
 TARGET      := game
 BUILD       := build
-SOURCES     := source
-INCLUDES    :=
+# Ищем файлы прямо в корне
+SOURCES     := .
 
-CFILES      := $(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.c)))
-OFILES      := $(CFILES:.c=.o)
+# Берем main.c из корня
+CFILES      := main.c
+OFILES      := main.o
 
-export INCLUDE := $(foreach dir,$(INCLUDES),-I$(CURDIR)/$(dir)) \
-                  $(foreach dir,$(SOURCES),-I$(CURDIR)/$(dir))
+export INCLUDE := -I$(CURDIR)
 
 export CFLAGS  := -g -O2 -Wall $(MACHDEP) $(INCLUDE)
 export LDFLAGS := -g $(MACHDEP)
@@ -32,7 +32,7 @@ $(TARGET).dol: $(OFILES)
 	@echo linking ... $(notdir $@)
 	@$(CC) $(LDFLAGS) $(OFILES) $(LIBS) -o $@
 
-%.o: %.c
+main.o: main.c
 	@echo $(notdir $<)
 	@$(CC) $(CFLAGS) -c $< -o $@
 
