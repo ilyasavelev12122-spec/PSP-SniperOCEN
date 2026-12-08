@@ -8,19 +8,17 @@ endif
 
 include $(DEVKITPPC)/gamecube_rules
 
-TARGET      := game
+TARGET      := boot
 BUILD       := build
 SOURCES     := source
 
 CFILES      := $(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.c)))
 OFILES      := $(CFILES:.c=.o)
 
-# Вот тут мы жестко прописываем пути к библиотекам GameCube
 export DEVKITPRO := /opt/devkitpro
 export INCLUDE   := -I$(CURDIR)/$(SOURCES) \
                     -I$(DEVKITPRO)/libogc/include
 
-# Флаги компиляции
 export CFLAGS  := -g -O2 -Wall $(MACHDEP) $(INCLUDE)
 export LDFLAGS := -g $(MACHDEP)
 
