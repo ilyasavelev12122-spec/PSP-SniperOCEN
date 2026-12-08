@@ -1,4 +1,4 @@
-name: Build GameCube
+name: Build GameCube ISO
 
 on:
   push:
@@ -14,11 +14,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       
-      - name: Build DOL
+      - name: Build
         run: make
 
-      - name: Upload DOL
+      - name: Upload Files
         uses: actions/upload-artifact@v4
         with:
-          name: gc-game-dol
-          path: "*.dol"
+          name: gc-game-files
+          path: |
+            *.iso
+            *.dol
