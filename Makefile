@@ -10,14 +10,15 @@ include $(DEVKITPPC)/gamecube_rules
 
 TARGET      := game
 BUILD       := build
-# Ищем файлы прямо в корне
-SOURCES     := .
+# Ищем файлы в папке source, как и положено
+SOURCES     := source
 
-# Берем main.c из корня
-CFILES      := main.c
-OFILES      := main.o
+# Берем main.c из папки source
+CFILES      := $(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.c)))
+OFILES      := $(CFILES:.c=.o)
 
-export INCLUDE := -I$(CURDIR)
+# Указываем компилятору, где искать заголовки
+export INCLUDE := -I$(CURDIR)/$(SOURCES)
 
 export CFLAGS  := -g -O2 -Wall $(MACHDEP) $(INCLUDE)
 export LDFLAGS := -g $(MACHDEP)
@@ -32,7 +33,8 @@ $(TARGET).dol: $(OFILES)
 	@echo linking ... $(notdir $@)
 	@$(CC) $(LDFLAGS) $(OFILES) $(LIBS) -o $@
 
-main.o: main.c
+# Говорим make, что .c файлы лежат в папке source
+%.o: source/%.c
 	@echo $(notdir $<)
 	@$(CC) $(CFLAGS) -c $< -o $@
 
