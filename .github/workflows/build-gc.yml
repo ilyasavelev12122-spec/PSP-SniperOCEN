@@ -1,4 +1,4 @@
-name: Build GameCube
+name: Build GameCube ISO
 
 on:
   push:
@@ -14,11 +14,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       
-      - name: Build
+      - name: Build DOL
         run: make
-        
-      - name: Upload DOL
+
+      - name: Install dependencies
+        run: |
+          apt-get update
+          apt-get install -y wget bzip2
+
+      - name: Download WIT
+        run: |
+          wget https://wit.wiimm.de/download/wit-v3.05a-r8638-ubuntu-x86_64.tar.gz
+          tar -xzf wit-v3.05a-r8638-ubuntu-x86_64.tar.gz
+          mv wit-v3.05a-r8638-ubuntu-x86_64/bin/wit /usr/local/bin/
+
+      - name: Create ISO
+        run: |
+          # Упаковываем наш .dol в образ .iso
+          wit copy game.dol game.iso
+
+      - name: Upload ISO
         uses: actions/upload-artifact@v4
         with:
-          name: gc-test-dol
-          path: "*.dol"
+          name: gc-game-iso
+          path: "*.iso"
