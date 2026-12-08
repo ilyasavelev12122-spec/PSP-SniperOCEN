@@ -10,20 +10,21 @@ include $(DEVKITPPC)/gamecube_rules
 
 TARGET      := game
 BUILD       := build
-# Ищем файлы в папке source, как и положено
 SOURCES     := source
 
-# Берем main.c из папки source
 CFILES      := $(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.c)))
 OFILES      := $(CFILES:.c=.o)
 
-# Указываем компилятору, где искать заголовки
-export INCLUDE := -I$(CURDIR)/$(SOURCES)
+# Вот тут мы жестко прописываем пути к библиотекам GameCube
+export DEVKITPRO := /opt/devkitpro
+export INCLUDE   := -I$(CURDIR)/$(SOURCES) \
+                    -I$(DEVKITPRO)/libogc/include
 
+# Флаги компиляции
 export CFLAGS  := -g -O2 -Wall $(MACHDEP) $(INCLUDE)
 export LDFLAGS := -g $(MACHDEP)
 
-LIBS := -logc -lm
+LIBS := -L$(DEVKITPRO)/libogc/lib/cube -logc -lm
 
 .PHONY: all clean
 
@@ -33,7 +34,6 @@ $(TARGET).dol: $(OFILES)
 	@echo linking ... $(notdir $@)
 	@$(CC) $(LDFLAGS) $(OFILES) $(LIBS) -o $@
 
-# Говорим make, что .c файлы лежат в папке source
 %.o: source/%.c
 	@echo $(notdir $<)
 	@$(CC) $(CFLAGS) -c $< -o $@
