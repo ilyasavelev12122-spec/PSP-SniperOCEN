@@ -26,17 +26,16 @@ LIBS := -L$(DEVKITPRO)/libogc/lib/cube -logc -lm
 
 .PHONY: all clean
 
-# Теперь по умолчанию собираем не только .dol, но и .iso
 all: $(TARGET).dol $(TARGET).iso
 
 $(TARGET).dol: $(OFILES)
 	@echo linking ... $(notdir $@)
 	@$(CC) $(LDFLAGS) $(OFILES) $(LIBS) -o $@
 
-# Конвертируем .dol в .iso
+# Используем gc-iso вместо doltool
 $(TARGET).iso: $(TARGET).dol
 	@echo creating iso ... $(notdir $@)
-	@doltool -i $< -o $@
+	@gc-iso $< $@
 
 %.o: source/%.c
 	@echo $(notdir $<)
